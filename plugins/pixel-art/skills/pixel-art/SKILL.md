@@ -1,51 +1,76 @@
 ---
 name: pixel-art
-description: Generate and repair real pixel art (sprites, characters, animations, tilesets, game assets) with the Retro Diffusion MCP tools. Use whenever the user wants pixel art, game sprites, tilesets, sprite-sheet animations, retro/8-bit/16-bit game assets, Minecraft-style items, or needs enlarged or softened pixel art restored to its native grid — including setup help if the Retro Diffusion server or RD_API_KEY is not configured yet.
+description: Generate, animate, edit, QA, and repair real pixel art and low-poly 3D game assets (sprites, characters, animations, seamless tiles, Retro Craft textures/items, UI kits, 3D models) with the Retro Diffusion MCP tools. Use whenever the user wants pixel art, game sprites, seamless tilesets, sprite-sheet animations, retro/8-bit/16-bit game assets, Minecraft-style items/textures/mobs, low-poly 3D models, or needs enlarged/softened pixel art restored to its native grid — including setup help if RD_API_KEY is not configured yet.
 ---
 
-# Generating and repairing pixel art with Retro Diffusion
+# Generating production pixel art & low-poly 3D with Retro Diffusion
 
-Retro Diffusion produces real, grid-aligned, palette-controlled pixel art — not "pixel-art style" images. The MCP server exposes tools to browse styles, estimate costs (free), generate, and recover the native grid of enlarged or softened art.
+Retro Diffusion produces real, grid-aligned, palette-controlled pixel art and low-poly 3D models with pixel-art textures. Use the MCP tools below in order, and read the server's `rd://guide/*` resources whenever you need full recipes.
 
 ## Setup (only if tools are unavailable or auth fails)
 
-1. The user needs an API key: free account at https://retrodiffusion.ai, then create a key at https://retrodiffusion.ai/app/devtools (keys start with `rdpk-`).
-2. This plugin reads the key from the `RD_API_KEY` environment variable. Have the user set it (e.g. in their shell profile) and restart Claude Code, or use the `authenticate` tool with the key directly.
-3. New accounts include free starter credits. Balance is prepaid; check it with `get_balance`.
+1. The user needs an API key: create an account at https://retrodiffusion.ai, then create a key at https://retrodiffusion.ai/app/devtools (keys start with `rdpk-`).
+2. Pass the key via `RD_API_KEY` / `Authorization: Bearer <key>` header, or call `authenticate(api_key)` in the session.
+3. Check balance, plan usage, and live API job slots (`2` concurrent slots on plans) with `get_balance`.
+
+## Model routing matrix (pick the right family first)
+
+| Asset need | Recommended model/style | Native size | Price | Why |
+|---|---|---|---|---|
+| **Quick drafts, simple sprites/icons, lots of takes** | `rd_lite__*` | `12–512px` | `$0.05` | ~6s, up to 4/req, 1 ref. |
+| **Everyday sprites, complex scenes, img2img, pixelation** | `rd_core__*` | `12–512px` any aspect | `$0.10` | ~15–20s, up to 9 refs, best `input_image` img2img. |
+| **Micro creatures & non-square side props (`12–32px`)** | `rd_core__platformer` | `16×16`, `24×16`, `32×16` | `$0.10` | Crisp below `32px`; `rd_pro__platformer` collapses below ~16px and `rd_craft__item` forces square outputs. |
+| **Highest-detail 16-bit characters, props, scenes (`≥32px`)** | `rd_pro__*` (`topdown`, `platformer`, `painterly`, `default`) | `32–256px` (`256×144` 16:9) | `$0.18` | Richest 30–40 color 16-bit shading, batch up to 16, up to 9 refs. |
+| **Seamless terrain/wall tiles (`16–32px`)** | `rd_craft__texture` | `16×16` or `24×24` (`num_images=4`) | `$0.03` | Truly seamless by design. **Never** use `rd_pro__topdown` + `tile_x/tile_y` for ground tiles (it draws framed bevel blocks). |
+| **Small square items & icons (`16–32px`)** | `rd_craft__item` | `16×16`, `24×24`, `32×32` | `$0.03` | Transparent by default; pass 2–3 approved icons in `reference_images` for set cohesion. |
+| **Animate an existing sprite / 8-dir turnaround** | `rd_advanced_animation__*` | `32–256px` (match input) | `$0.10–$0.25` | `walking`/`idle`/`jump`/`crouch`/`attack`/`destroy` (`$0.14`), `custom_action`/`subtle_motion` (`$0.25`), `rotate` (`$0.10`, multiples of 8). |
+| **Low-Poly 3D models** | `start_lowpoly_generate` (`detailed`/`blocky` or `*_lite`) | `16–256` or `auto` | `$0.10` Lite / `$0.25+` Std | Real rigged `.glb`/`.bbmodel`/OBJ/Minecraft models; first animation rigs free. |
+
+API-only legacy families (`rd_fast__*` `$0.03`, `rd_plus__*` `$0.06`, `rd_mini__*`, prompt-driven `rd_animation__*` `$0.07–$0.25`, `rd_tile__*` `$0.06–$0.10`) remain available when explicitly requested (e.g. `rd_fast__1_bit` or `rd_tile__tileset_advanced`).
 
 ## Core workflow — always in this order
 
-1. **Pick a style**: call `list_available_styles` (filterable by model or tab). Each style declares its own size limits, batch limits, and whether it needs an input image or supports reference images. Never guess limits. Prefer RD Pro styles (`rd_pro__*`) for the highest quality.
-2. **Estimate first**: call `estimate_inference_cost` — it is free and returns the exact price. Tell the user the cost before generating anything expensive (RD Pro is $0.18/image; animations up to $0.25).
-3. **Generate** with `create_inference` for stills. It returns hosted `output_urls` plus a recovery `request_id`. If URLs are missing or expired after a successful call, call `get_inference_result(request_id)` — never repeat the paid generation automatically. For animations or batches use `start_inference_job` and poll `get_inference_job` every 2–5 seconds — they are long-running. If the response of `start_inference_job` is lost (timeout/disconnect) before you get a `task_id`, call `list_inference_jobs` to find the accepted job and resume polling it — never blindly re-submit, since the lost job was already accepted and charged.
-4. **Repair the pixel grid when needed** with `fix_pixel_art` before other edits. Use it for enlarged, softened, AI-rendered, or compressed pixel art. Choose the standard engine for native Rust grid detection or the neural engine for neural reconstruction with optional target width and height.
-5. **Post-process** with `run_edit_tool`: `background_remover` and `color_style_transfer` cost $0.01; `color_reducer`, `palette_converter`, `pixel_correction`, `k_centroid_downscale`, and `rotate` are free; `image_edit`, `inpainting`, `outpainting`, and `seam_tiling` are premium ($0.18). `estimate_edit_tool_cost` is always free.
+1. **Discover limits**: call `list_available_styles` or `get_style_usage(prompt_style)` — never guess size/ref caps.
+2. **Estimate first**: call `estimate_inference_cost` / `estimate_edit_tool_cost` / `estimate_lowpoly_cost` (always **free**).
+3. **Generate safely**:
+   - Pass a unique `idempotency_key` on `create_inference` / `start_inference_job` (or `start_edit_tool_job`).
+   - Use `start_inference_job` + `get_inference_job` for animations and batches; respect the `2` concurrent API slot limit on plan accounts.
+   - If a call times out or URLs expire, recover with `get_inference_result(request_id)`, `list_inference_jobs`, or `list_inference_requests` — **never** auto-repeat a paid call blindly.
+4. **Inspect & QA (`$0`)**: call `inspect_pixel_art` on downloaded outputs to catch partial alpha, solid backgrounds, waist-cropping, edge-touching, stray specks, bad wrap seams (`seam_x`/`seam_y`), and animation color/foot drift before approving or chaining downstream steps.
+5. **Repair locally before regenerating (`$0`)**: use `clean_stray_pixels`, `flip_pixel_art` (mirror `right → left` sprites/strips to save 25% cost), and `pad_for_animation` (`anchor="feet"`). Use `fix_pixel_art` (`$0.002` standard / `$0.005` neural) to recover native grids from softened/upscaled art.
+6. **Edit with the right tool**:
+   - Prefer async `start_edit_tool_job` + `get_edit_tool_job` for `$0.12` edits (`inpainting`, `image_edit`, `outpainting`, `seam_tiling`).
+   - `background_remover` / `color_style_transfer` cost `$0.01`; `color_reducer`, `palette_converter`, `pixel_correction`, `k_centroid_downscale`, `rotate` cost `$0.001` per run (per frame for animations).
 
-## Prompting rules (these matter)
+## Field-tested craft & prompting rules
 
-- **Describe the SUBJECT only.** Never write "pixel art", "8-bit", or "pixelated" in the prompt — the style handles all rendering. Write "a knight resting by a campfire at night", not "pixel art of a knight".
-- Reuse the same `seed` to iterate on a composition while changing only the prompt.
-- Generation and edit-tool image inputs should be raw base64 PNG strings. `fix_pixel_art` accepts raw base64 or a data URL, and accepts PNG or JPEG input.
-- Generated images are delivered through short-lived hosted `output_urls`; use `get_inference_result` with the returned `request_id` to refresh them.
-- Sizes range 16×16 to 384×384 depending on style; low-res styles (Minecraft items/textures, skill icons) run 16–128px.
-
-## Recipe cheat sheet
-
-- **Character sprite**: RD Pro default (`rd_pro__default`, 64–256px) for best quality; RD Fast default for cheap drafts.
-- **Consistent character across images**: generate once with RD Pro, then pass that output in `reference_images` (up to 9) for every follow-up.
-- **Animation from a still**: `rd_advanced_animation__walking` / `__idle` / `__attack` / `__custom_action` — requires `input_image` as the start frame, same width/height; returns a GIF; set `return_spritesheet: true` for a sprite sheet.
-- **Walk cycle from a prompt**: `rd_animation__four_angle_walking` (48×48).
-- **8-direction rotation**: `rd_animation__8_dir_rotation` (80×80, up to 5 reference images).
-- **Tileset**: `rd_tile__tileset` (16–32px tile); two-texture transitions with `rd_tile__tileset_advanced` (`extra_prompt` for the second texture).
-- **Transparent background**: set `remove_bg: true`.
-- **Seamless texture**: set `tile_x`/`tile_y`.
-- **Palette control**: pass `input_palette` (base64 image of the palette) to constrain output colors.
-- **Recover a native pixel grid**: call `fix_pixel_art` with the image and `engine: "standard"`; it returns one raw base64 PNG in `base64_images`. Both engines share a 10 requests/minute limit per API key.
-- **Custom style**: `create_user_style` with a reference image builds a reusable RD Pro-template style.
+- **Prompt discipline**:
+  - **Never** write `"pixel art"`, `"8-bit"`, pixel sizes, or `"transparent background"` in prompts, and **never** set `bypass_prompt_expansion=true`.
+  - Negative prompts are ignored by v2 — describe positive concrete materials and shapes instead.
+  - Standalone sprites: state `"on a plain white background"` + `remove_bg=true` + `"full-body head-to-toe visible, occupying about 70% of canvas height with wide empty margin all around, never cropped at waist, no ground, no floor, no cast shadow under feet"`.
+  - Reuse `seed` to iterate on one composition while changing only the prompt.
+- **Zero-seam terrain tile families**:
+  - Generate `4` candidates with `rd_craft__texture` (`16×16` or `24×24`), pick the lowest `seam_x`/`seam_y` via `inspect_pixel_art`.
+  - Generate plain variants via `inpainting` (`soft_inpaint=false`) using `generate_inpaint_mask(preset="border_ring", border_px=2 or 3)` so the outer border stays pixel-identical (guaranteed `0.00` join seam and zero color drift). Do **not** pass a base tile in `reference_images` on `rd_craft__texture` (causes neon/luma drift).
+  - Fix stubborn wrap seams with `seam_tiling` or `generate_inpaint_mask(preset="cross_seam")` (rolls tile by half, inpaints the center seam with `soft_inpaint=false`, then unrolls).
+  - Avoid `"layered strata"`/`"sedimentary"` (triggers bricks/seam breaks), `"speckled"`/`"flecks"` (lone-pixel noise — use `"organic clusters"`), and `"vein"` (repeating icon).
+- **Pixel-locked small sprite states vs. scene variants**:
+  - Scene or large-sprite variants (seasons, day/night): generate base once, derive via `image_edit` (`"keep exact same composition"`).
+  - Small sprites (`≤32px`, HUD icons, recolors): `image_edit` can return an opaque white background and blur outlines; use **`inpainting` (`soft_inpaint=false`)** with `generate_inpaint_mask(preset="interior", rim_px=1)` to preserve outlines and transparency pixel-for-pixel.
+- **Animations & turnarounds**:
+  - Pad cramped sprites (`<3px` margin) with `pad_for_animation(anchor="feet")` before animating (e.g., `16px` sprite → `32×32`; `~24×38px` hero → `64×64` `foot_margin=10`). Don't over-pad (excess void causes hallucinated effects).
+  - Write **motion-only** prompts (never re-describe clothes/colors). For attacks: *"returning cleanly to ready stance"*. For front/back walks: *"facing strictly front-on, never turning sideways"*. For flyers/swimmers/props: use `idle` or `subtle_motion`, never `walking`.
+  - `frames_duration`: `8` loops, `6` attacks/runs, `4` hurt/crouch, `10–12` ambient.
+  - `rd_advanced_animation__rotate`: rotates relative to the input's facing (straight-front puts cardinals on the 3×3 cross / frames `2, 4, 6, 8`; 45° input shifts cardinals to the corners). For multi-colored humanoids, `rd_pro`/`rd_core` `up`+`right` with `reference_images` + `flip_pixel_art` (`right → left`) preserves richer palettes.
+- **Reference & palette hygiene**:
+  - Keep `reference_images` role-pure (unrelated diagonal icons or bottles leak geometry into new sprites).
+  - Avoid `input_palette` and `color_style_transfer` on organic textures (crushes shading/palettes).
+  - `create_user_style` enforces `min 64×64`, max `1` ref, and is account-scoped — prefer `reference_images` on `rd_core`/`rd_pro` for `<64px` or multi-ref projects.
 
 ## When things fail
 
-- Insufficient balance → tell the user their balance (`get_balance`) and link https://retrodiffusion.ai/app/credits. Charges for failed generations are auto-refunded.
-- Size rejected → re-check the style's limits via `list_available_styles`; every style enforces its own range, and none goes above 384×384.
-- Service status (no auth): https://api.retrodiffusion.ai/v2/status
-- Successful generation but missing/expired URLs → call `get_inference_result(request_id)`; do not call `create_inference` again.
+- `402` insufficient balance → check `get_balance` and link https://retrodiffusion.ai/app/credits. Server-confirmed failures auto-refund.
+- `422 content_rejected` → uncharged; reword plainly and retry.
+- `503 provider_busy` / `provider_quota_exhausted` → wait 2–3 minutes (common on `rotate`) or fall back to stills.
+- `429` rate limit → honor `Retry-After` and keep concurrency ≤ `2`.
+- Lost response / expired URL → call `get_inference_result(request_id)`, `list_inference_jobs`, or `list_inference_requests` before ever paying again.
