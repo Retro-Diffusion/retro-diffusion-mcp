@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://retrodiffusion.ai/mcp">MCP Page</a> ·
   <a href="https://retrodiffusion.ai">Website</a> ·
   <a href="https://www.retrodiffusion.ai/app/guide/api">API Docs</a> ·
   <a href="https://github.com/Retro-Diffusion/api-examples">API Examples</a> ·
@@ -17,58 +18,62 @@
 </p>
 
 <p align="center">
-  <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=retro-diffusion&config=eyJ1cmwiOiJodHRwczovL21jcC5yZXRyb2RpZmZ1c2lvbi5haS9tY3AiLCJoZWFkZXJzIjp7IkF1dGhvcml6YXRpb24iOiJCZWFyZXIgWU9VUl9BUElfS0VZIn19"><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add to Cursor"></a>
-  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
+  <a href="https://cursor.com/en/install-mcp?name=retrodiffusion&config=eyJ1cmwiOiJodHRwczovL21jcC5yZXRyb2RpZmZ1c2lvbi5haS9tY3AifQ%3D%3D"><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add to Cursor"></a>
+  <a href="https://vscode.dev/redirect/mcp/install?name=retrodiffusion&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.retrodiffusion.ai%2Fmcp%22%7D"><img src="https://img.shields.io/badge/VS%20Code-Install%20MCP-007ACC?logo=visualstudiocode&logoColor=white" alt="Add to VS Code"></a>
+  <img src="https://img.shields.io/badge/auth-OAuth%202.1%20%2B%20API%20Key-C4F128" alt="OAuth 2.1 + API Key">
   <img src="https://img.shields.io/badge/transport-Streamable%20HTTP-blue" alt="Streamable HTTP">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
 </p>
 
 ---
 
-This is a **hosted, remote MCP server** — nothing to install or run locally. Point your client at the endpoint, add your API key, and your assistant can browse 100+ pixel art styles, estimate costs for free, generate 2D sprites/animations/tiles and Low-Poly 3D models, run edit tools and pixel QA/prep utilities, and repair enlarged or softened pixel art.
+This is a **hosted, remote MCP server** with **41 tools** and **OAuth 2.1** — nothing to install or run locally. Point your client at the endpoint, sign in with your Retro Diffusion account (or pass a static API key), and your assistant can browse 100+ pixel art styles, estimate costs for free, generate 2D sprites/animations/tiles, Retro Craft assets, and rigged Low-Poly 3D models, run edit tools and pixel QA/prep utilities, and repair enlarged or softened pixel art.
 
 ```
 Endpoint:  https://mcp.retrodiffusion.ai/mcp     (Streamable HTTP)
-Auth:      Authorization: Bearer <your API key>   (keys start with rdpk-)
+Auth:      OAuth 2.1 (automatic browser sign-in)
+           or Authorization: Bearer <rdpk-key>   (optional static key)
 ```
 
 The hosted MCP endpoint remains backward compatible and defaults to Retro
 Diffusion API v2. Its server-side version policy is described in
-[API compatibility](API_COMPATIBILITY.md); MCP clients do not change their
-endpoint or authentication settings.
+[API compatibility](API_COMPATIBILITY.md); existing static-key configurations
+keep working unchanged.
 
-## Get an API key (2 minutes)
+## Sign in or get a static API key
 
-1. Create a free account at [retrodiffusion.ai](https://retrodiffusion.ai) — new accounts include free daily usage on the site.
-2. Open [Developer Tools](https://retrodiffusion.ai/app/devtools) and click **Create API Key**.
+- **Recommended (OAuth 2.1):** Just add `https://mcp.retrodiffusion.ai/mcp` with no headers in Claude, ChatGPT, Claude Code, Cursor, or VS Code. Your browser will open once to approve the connection, and you can revoke access anytime in [Developer Tools](https://retrodiffusion.ai/app/devtools).
+- **Static API key (optional):** Create a free account at [retrodiffusion.ai](https://retrodiffusion.ai), open [Developer Tools](https://retrodiffusion.ai/app/devtools), click **Create API Key**, and pass `Authorization: Bearer rdpk-YOUR-KEY`.
 
-Pricing is pay-per-generation (Retro Craft 2D `$0.03`, RD Lite `$0.05`, RD Core `$0.10`, RD Pro `$0.18`, Low-Poly 3D Lite `$0.10` / Standard from `$0.25`) with a prepaid balance that **never expires**, or an optional monthly/annual usage plan (Starter `$10/mo`, Creator `$25/mo`, Studio `$60/mo`, with 2 concurrent API slots). Cost estimation is always free.
+Pricing is pay-per-generation (Retro Craft 2D `$0.03`, RD Lite `$0.05`, RD Core `$0.10`, RD Pro `$0.18`, Low-Poly 3D Lite `$0.10` / Standard from `$0.25`) with a prepaid balance that **never expires** (unthrottled for batch pipelines), or an optional monthly/annual Usage Plan (Starter `$10/mo`, Creator `$25/mo`, Studio `$60/mo`, with 2 concurrent API slots). Cost estimation and pixel QA are always free.
 
 ## Setup by client
 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http retro-diffusion https://mcp.retrodiffusion.ai/mcp \
-  --header "Authorization: Bearer rdpk-YOUR-KEY"
+# Zero-config OAuth (opens browser on first connect)
+claude mcp add --transport http retro-diffusion https://mcp.retrodiffusion.ai/mcp
 ```
 
-Or install the plugin (bundles the server plus a production pixel-art workflow skill):
+Or install the Claude Code plugin (bundles the server plus a production pixel-art workflow skill):
 
 ```
 /plugin marketplace add Retro-Diffusion/retro-diffusion-mcp
 /plugin install pixel-art@retro-diffusion
 ```
 
+Prefer a static key? Append `--header "Authorization: Bearer rdpk-YOUR-KEY"`.
+
 ### Cursor
 
-Click the **Add to Cursor** badge above, then replace `YOUR_API_KEY` — or add to `~/.cursor/mcp.json`:
+Click the **Add to Cursor** badge above (opens OAuth sign-in automatically), or add to `~/.cursor/mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "retro-diffusion": {
-      "url": "https://mcp.retrodiffusion.ai/mcp",
-      "headers": { "Authorization": "Bearer rdpk-YOUR-KEY" }
+      "url": "https://mcp.retrodiffusion.ai/mcp"
     }
   }
 }
@@ -76,15 +81,31 @@ Click the **Add to Cursor** badge above, then replace `YOUR_API_KEY` — or add 
 
 ### VS Code (GitHub Copilot)
 
-Add to `mcp.json` (Command Palette → "MCP: Add Server" → HTTP):
+Click the **Add to VS Code** badge above (opens OAuth sign-in automatically), or add to `.vscode/mcp.json`:
 
 ```json
 {
   "servers": {
     "retro-diffusion": {
       "type": "http",
-      "url": "https://mcp.retrodiffusion.ai/mcp",
-      "headers": { "Authorization": "Bearer rdpk-YOUR-KEY" }
+      "url": "https://mcp.retrodiffusion.ai/mcp"
+    }
+  }
+}
+```
+
+### Claude.ai / Claude Desktop / ChatGPT
+
+Add a Custom Connector / Remote MCP Server with URL `https://mcp.retrodiffusion.ai/mcp` — OAuth 2.1 discovery (`/.well-known/oauth-protected-resource`) handles sign-in automatically.
+
+If you use `claude_desktop_config.json` with [`mcp-remote`](https://www.npmjs.com/package/mcp-remote):
+
+```json
+{
+  "mcpServers": {
+    "retro-diffusion": {
+      "command": "npx",
+      "args": ["mcp-remote", "https://mcp.retrodiffusion.ai/mcp"]
     }
   }
 }
@@ -105,29 +126,9 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
 }
 ```
 
-### Claude Desktop
-
-Use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) in `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "retro-diffusion": {
-      "command": "npx",
-      "args": [
-        "mcp-remote",
-        "https://mcp.retrodiffusion.ai/mcp",
-        "--header",
-        "Authorization: Bearer rdpk-YOUR-KEY"
-      ]
-    }
-  }
-}
-```
-
 ### Anything else
 
-Any MCP client that speaks Streamable HTTP works: URL `https://mcp.retrodiffusion.ai/mcp`, header `Authorization: Bearer rdpk-YOUR-KEY`.
+Any MCP client that speaks Streamable HTTP works: URL `https://mcp.retrodiffusion.ai/mcp` (OAuth 2.1 PKCE S256 automatic discovery, or header `Authorization: Bearer rdpk-YOUR-KEY`).
 
 ## Tools
 

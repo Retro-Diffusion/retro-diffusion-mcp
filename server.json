@@ -1,10 +1,10 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ai.retrodiffusion/pixel-art",
-  "title": "Retro Diffusion Pixel Art",
-  "description": "Generate and repair authentic pixel art - sprites, animations, and tilesets - from any MCP client",
-  "version": "1.2.0",
-  "websiteUrl": "https://retrodiffusion.ai",
+  "title": "Retro Diffusion Pixel Art & Low-Poly 3D",
+  "description": "Generate pixel art sprites, animations, seamless tilesets, Retro Craft assets, and rigged Low-Poly 3D models with OAuth 2.1",
+  "version": "1.3.0",
+  "websiteUrl": "https://retrodiffusion.ai/mcp",
   "repository": {
     "url": "https://github.com/Retro-Diffusion/retro-diffusion-mcp",
     "source": "github"
@@ -16,8 +16,8 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer <Retro Diffusion API key> - create one free at https://retrodiffusion.ai/app/devtools",
-          "isRequired": true,
+          "description": "Optional static API key (Bearer rdpk-...) from https://retrodiffusion.ai/app/devtools. Omit to sign in via OAuth 2.1 automatically.",
+          "isRequired": false,
           "isSecret": true
         }
       ]

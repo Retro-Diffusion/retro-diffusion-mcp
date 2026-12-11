@@ -1,13 +1,24 @@
 {
   "name": "pixel-art",
-  "version": "1.1.0",
-  "description": "Generate and repair authentic pixel art — sprites, animations, and tilesets — with Retro Diffusion. Includes the hosted MCP server connection and a workflow skill for cost-aware, game-ready generation.",
+  "version": "1.3.0",
+  "description": "Generate and repair authentic pixel art, animations, tilesets, Retro Craft assets, and rigged Low-Poly 3D models with Retro Diffusion. Includes the hosted OAuth 2.1 MCP server and a production craft workflow skill.",
   "author": {
     "name": "Astropulse",
     "url": "https://retrodiffusion.ai"
   },
-  "homepage": "https://github.com/Retro-Diffusion/retro-diffusion-mcp",
+  "homepage": "https://retrodiffusion.ai/mcp",
   "repository": "https://github.com/Retro-Diffusion/retro-diffusion-mcp",
   "license": "MIT",
-  "keywords": ["pixel-art", "game-assets", "sprites", "animation", "tileset", "image-generation", "gamedev"]
+  "keywords": [
+    "pixel-art",
+    "game-assets",
+    "sprites",
+    "animation",
+    "tileset",
+    "low-poly",
+    "3d-models",
+    "blockbench",
+    "minecraft",
+    "gamedev"
+  ]
 }
