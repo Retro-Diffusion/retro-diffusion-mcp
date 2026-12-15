@@ -182,7 +182,7 @@ Any MCP client that speaks Streamable HTTP works: URL `https://mcp.retrodiffusio
 | Tool | What it does |
 |---|---|
 | `list_available_styles` / `list_available_models` / `get_style_usage` | Live catalog, per-style size/batch/ref limits, and field guidance |
-| `create_user_style` / `update_user_style` / `delete_user_style` | Manage custom RD Pro template styles (`64–256px`, 1 reference image) |
+| `create_user_style` / `update_user_style` / `delete_user_style` | Manage custom RD Pro template styles (`64–512px`, 1–8 reference images, optional `auto_analyze`) |
 | `authenticate` / `get_balance` / `get_service_status` / `logout` | Session auth, balance + plan usage + API job slots, and service health |
 
 **MCP Resources & Prompts**
@@ -194,7 +194,7 @@ Any MCP client that speaks Streamable HTTP works: URL `https://mcp.retrodiffusio
 
 - **RD Lite (`rd_lite__*`, `$0.05`, ~6s, `12–512px`, 1 ref)**: Quick drafts, simple sprites/icons, variations.
 - **RD Core (`rd_core__*`, `$0.10`, ~15–20s, `12–512px`, up to 9 refs)**: Everyday default, best `input_image` img2img, and crisp `<16–32px` micro-sprites / non-square side elevations (`24×16`, `32×16`).
-- **RD Pro (`rd_pro__*`, `$0.18`, `12–256px`, up to 9 refs)**: Highest-detail 16-bit sprites (`≥32px`) and scenes (`256×144` for 16:9).
+- **RD Pro (`rd_pro__*`, `$0.18` up to `256px` / `$0.26` above `256px`, `12–512px`, up to 9 refs)**: Highest-detail 16-bit sprites (`≥32px`) and scenes up to `512×512` (including `320×180` 16:9, `384×256` 3:2, `512×128` 4:1).
 - **Retro Craft (`rd_craft__*`, `$0.03` 2D)**: Best choice for seamless `16–32px` terrain tiles (`rd_craft__texture`) and transparent square item icons (`rd_craft__item`).
 - **Never write `"pixel art"` or `"transparent background"`** in prompts, and never set `bypass_prompt_expansion=true`. State `"on a plain white background"` + `remove_bg=true` for standalone sprites, with generous empty margins and `"no ground, no floor, no shadow"`.
 - **Zero-seam tile variants & small-sprite states**: use `inpainting` (`soft_inpaint=false`) with `generate_inpaint_mask` (`border_ring` or `interior`), rather than `image_edit` on tiny sprites or `rd_pro__topdown` with `tile_x`/`tile_y`.

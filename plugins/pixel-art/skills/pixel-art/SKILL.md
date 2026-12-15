@@ -20,7 +20,7 @@ Retro Diffusion produces real, grid-aligned, palette-controlled pixel art and lo
 | **Quick drafts, simple sprites/icons, lots of takes** | `rd_lite__*` | `12–512px` | `$0.05` | ~6s, up to 4/req, 1 ref. |
 | **Everyday sprites, complex scenes, img2img, pixelation** | `rd_core__*` | `12–512px` any aspect | `$0.10` | ~15–20s, up to 9 refs, best `input_image` img2img. |
 | **Micro creatures & non-square side props (`12–32px`)** | `rd_core__platformer` | `16×16`, `24×16`, `32×16` | `$0.10` | Crisp below `32px`; `rd_pro__platformer` collapses below ~16px and `rd_craft__item` forces square outputs. |
-| **Highest-detail 16-bit characters, props, scenes (`≥32px`)** | `rd_pro__*` (`topdown`, `platformer`, `painterly`, `default`) | `32–256px` (`256×144` 16:9) | `$0.18` | Richest 30–40 color 16-bit shading, batch up to 16, up to 9 refs. |
+| **Highest-detail 16-bit characters, props, scenes (`≥32px`)** | `rd_pro__*` (`topdown`, `platformer`, `painterly`, `default`) | `32–512px` (`320×180` 16:9, `512×512`) | `$0.18` (`≤256px`) / `$0.26` (`>256px`) | Richest 30–40 color 16-bit shading, batch up to 16, up to 9 refs. |
 | **Seamless terrain/wall tiles (`16–32px`)** | `rd_craft__texture` | `16×16` or `24×24` (`num_images=4`) | `$0.03` | Truly seamless by design. **Never** use `rd_pro__topdown` + `tile_x/tile_y` for ground tiles (it draws framed bevel blocks). |
 | **Small square items & icons (`16–32px`)** | `rd_craft__item` | `16×16`, `24×24`, `32×32` | `$0.03` | Transparent by default; pass 2–3 approved icons in `reference_images` for set cohesion. |
 | **Animate an existing sprite / 8-dir turnaround** | `rd_advanced_animation__*` | `32–256px` (match input) | `$0.10–$0.25` | `walking`/`idle`/`jump`/`crouch`/`attack`/`destroy` (`$0.14`), `custom_action`/`subtle_motion` (`$0.25`), `rotate` (`$0.10`, multiples of 8). |
@@ -65,7 +65,7 @@ API-only legacy families (`rd_fast__*` `$0.03`, `rd_plus__*` `$0.06`, `rd_mini__
 - **Reference & palette hygiene**:
   - Keep `reference_images` role-pure (unrelated diagonal icons or bottles leak geometry into new sprites).
   - Avoid `input_palette` and `color_style_transfer` on organic textures (crushes shading/palettes).
-  - `create_user_style` enforces `min 64×64`, max `1` ref, and is account-scoped — prefer `reference_images` on `rd_core`/`rd_pro` for `<64px` or multi-ref projects.
+  - `create_user_style` supports `64–512px`, `1–8` style references of any size, optional `auto_analyze=true`, and is account-scoped — prefer `reference_images` on `rd_core`/`rd_pro` for `<64px` sprites.
 
 ## When things fail
 
