@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ai.retrodiffusion/pixel-art",
-  "title": "Retro Diffusion Pixel Art & Low-Poly 3D",
-  "description": "Pixel art sprites, animations, tilesets, Retro Craft & Low-Poly 3D models via OAuth 2.1 MCP.",
-  "version": "1.3.0",
+  "title": "Retro Diffusion Design Studio & Pixel Art MCP",
+  "description": "55-tool Pixel Art Design Studio MCP: 512px sprites, 3D PBR materials, Auto Layers, Rust art & Audio Studio, and rigged Low-Poly 3D via OAuth 2.1.",
+  "version": "2.0.0",
   "websiteUrl": "https://retrodiffusion.ai/mcp",
   "repository": {
     "url": "https://github.com/Retro-Diffusion/retro-diffusion-mcp",

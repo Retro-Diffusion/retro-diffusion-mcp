@@ -1,7 +1,7 @@
 {
   "name": "pixel-art",
-  "version": "1.3.0",
-  "description": "Generate and repair authentic pixel art, animations, tilesets, Retro Craft assets, and rigged Low-Poly 3D models with Retro Diffusion. Includes the hosted OAuth 2.1 MCP server and a production craft workflow skill.",
+  "version": "2.0.0",
+  "description": "Direct animated pixel-art scenes, 3D PBR materials, AI-inpainted Auto Layers, hybrid Audio Studio music/SFX, sprite animations, tilesets, Retro Craft assets, and rigged Low-Poly 3D models with Retro Diffusion. Includes the 55-tool hosted OAuth 2.1 Design Studio MCP server and production craft workflow skill.",
   "author": {
     "name": "Astropulse",
     "url": "https://retrodiffusion.ai"
@@ -11,9 +11,13 @@
   "license": "MIT",
   "keywords": [
     "pixel-art",
+    "design-studio",
     "game-assets",
     "sprites",
     "animation",
+    "pbr-materials",
+    "parallax-layers",
+    "audio-studio",
     "tileset",
     "low-poly",
     "3d-models",

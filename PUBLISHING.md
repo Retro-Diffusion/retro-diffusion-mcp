@@ -4,7 +4,7 @@ Operational playbook for publishing and refreshing Retro Diffusion MCP across ev
 
 ## 1. Official MCP Registry (auto-propagates to GitHub MCP Registry, VS Code & PulseMCP)
 
-`server.json` is bumped to `1.3.0` with OAuth 2.1 + optional Bearer API key support.
+`server.json` is bumped to `2.0.0` with all 55 tools (41 classic + 14 Design Studio & Audio Studio tools) and OAuth 2.1 + optional Bearer API key support.
 
 Install `mcp-publisher` from https://github.com/modelcontextprotocol/registry/releases/latest (or `brew install mcp-publisher`), then run from this repo root:
 
@@ -34,18 +34,20 @@ curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=ai.retrodiffu
 
 ## 3. Copy-paste submission kit
 
-- **Name:** `Retro Diffusion` (or `Retro Diffusion Pixel Art & Low-Poly 3D`)
-- **Tagline:** `Real pixel art, sprite animations, tilesets, Retro Craft assets, and rigged Low-Poly 3D models in your AI assistant.`
-- **Description:** `Hosted MCP server for Retro Diffusion (41 typed tools, OAuth 2.1). Generate authentic grid-aligned pixel art sprites, character animations, seamless tilesets, Retro Craft assets, and rigged Low-Poly 3D models (.glb, .bbmodel, Minecraft) directly from Claude, ChatGPT, Cursor, VS Code, or any MCP client. Includes 100+ styles, free cost estimation, free deterministic pixel QA, pay-per-generation balance that never expires, and optional monthly Usage Plans.`
+- **Name:** `Retro Diffusion` (or `Retro Diffusion Design Studio & Pixel Art MCP`)
+- **Tagline:** `Direct animated pixel-art scenes, 3D PBR materials, Auto Layers, hybrid Audio Studio music/SFX, and rigged Low-Poly 3D models in your AI assistant.`
+- **Description:** `Hosted Design Studio MCP server for Retro Diffusion (55 typed tools, 11 resources, 10 workflow prompts, OAuth 2.1). Generate authentic grid-aligned pixel art up to 512x512, 3D PBR Depth/Normal/ERM materials, AI-inpainted Auto Layers, animated sprites, Retro Craft assets, and rigged Low-Poly 3D models (.glb, .bbmodel, Minecraft), plus a compiled Rust headless pixel-art & animation engine and non-generative hybrid Audio Studio (CC0 recordings + 261 studio SF2 instruments + modular Rust DSP). Includes 100+ styles, free cost estimation, free pixel QA lenses, pay-per-generation balance that never expires, and optional monthly Usage Plans. Also available as the visual Design Studio web app (Hosted or BYOK with 0% markup) at https://retrodiffusion.ai/app.`
 - **Endpoint:** `https://mcp.retrodiffusion.ai/mcp` (Streamable HTTP)
+- **Agent Skills URL:** `https://mcp.retrodiffusion.ai/skills.md`
 - **Authentication:** `OAuth 2.1` (RFC 9728 + RFC 8414 + RFC 7591 Dynamic Client Registration + PKCE S256) — plus optional `Authorization: Bearer <rdpk-key>`
 - **OAuth Protected Resource Metadata:** `https://mcp.retrodiffusion.ai/.well-known/oauth-protected-resource`
 - **OAuth Authorization Server Metadata:** `https://api.retrodiffusion.ai/.well-known/oauth-authorization-server`
 - **Repository:** `https://github.com/Retro-Diffusion/retro-diffusion-mcp`
+- **Design Studio Web App:** `https://retrodiffusion.ai/app`
 - **Website / MCP Page:** `https://retrodiffusion.ai/mcp`
 - **API Documentation:** `https://retrodiffusion.ai/app/guide/api`
 - **Logo URL:** `https://raw.githubusercontent.com/Retro-Diffusion/retro-diffusion-mcp/master/assets/logo.png`
-- **Categories:** `Image Generation`, `Game Development`, `3D Modeling`, `Creative Tools`
-- **Tool Count:** `41`
+- **Categories:** `Image Generation`, `Game Development`, `3D Modeling`, `Audio`, `Creative Tools`
+- **Tool Count:** `55` (`41` Retro Diffusion API/QA/3D + `14` Design Studio & Audio Studio engine tools)
 - **Support:** `support@retrodiffusion.com` · `https://discord.gg/retrodiffusion`
 - **Privacy Policy:** `https://retrodiffusion.ai/privacy` · **Terms:** `https://retrodiffusion.ai/terms`
